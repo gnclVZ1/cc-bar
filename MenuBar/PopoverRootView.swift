@@ -22,6 +22,8 @@ struct PopoverRootView: View {
 
             content
 
+            OpenCodeUsageSection()
+
             if SettingsStore.shared.showRecentConversations {
                 RecentConversationsSection(onOpen: openConversation)
             }
@@ -706,6 +708,9 @@ private struct ServiceBlockView: View {
         VStack(alignment: .leading, spacing: 12) {
             headerRow
             bodyRow
+            if let weekly = prominentWeeklyLimit {
+                weeklyRow(weekly)
+            }
             ForEach(compactLimits) { limit in
                 compactLimitRow(limit)
             }
@@ -856,12 +861,12 @@ private struct ServiceBlockView: View {
                             .font(.system(size: 32, weight: .semibold))
                             .monospacedDigit()
                             .kerning(-0.8)
-                            .foregroundStyle(primaryColor)
+                            .foregroundStyle(primaryNumberColor)
                             .lineLimit(1)
                         if hasPrimaryLimit {
                             Text("%")
                                 .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(primaryColor.opacity(0.75))
+                                .foregroundStyle(primaryNumberColor.opacity(0.75))
                         }
                     }
                     .fixedSize()
@@ -881,7 +886,7 @@ private struct ServiceBlockView: View {
                 // Unlimited 没有可填充的比例，进度条会被读成「已用满」；左栏已经写了
                 // 「不限额度」，这里不再重复第二遍，只保留计费周期重置时间。
                 if !isUnlimited {
-                    ProgressBar(value: primaryRemaining / 100, tint: primaryColor, height: 7)
+                    ProgressBar(value: primaryUsed / 100, tint: primaryColor, height: 7)
                 }
 
                 VStack(spacing: 1) {
@@ -899,11 +904,10 @@ private struct ServiceBlockView: View {
                         if showsCost {
                             HStack(spacing: 10) {
                                 statInline(value: formatCostInt(todayCost), english: "today", chinese: "今日")
-                                statInline(
-                                    value: formatCostInt(periodSpend),
-                                    english: periodIsBillingCycle ? "this cycle" : "this week",
-                                    chinese: periodIsBillingCycle ? "本期" : "本周"
-                                )
+                                // With a weekly row below, the weekly cost sits next to the weekly quota.
+                                if prominentWeeklyLimit == nil {
+                                    periodSpendStat
+                                }
                             }
                         }
                     }
@@ -933,9 +937,66 @@ private struct ServiceBlockView: View {
         }
     }
 
+    private var periodSpendStat: some View {
+        statInline(
+            value: formatCostInt(periodSpend),
+            english: periodIsBillingCycle ? "this cycle" : "this week",
+            chinese: periodIsBillingCycle ? "本期" : "本周"
+        )
+    }
+
+    /// Weekly quota: same layout as the main quota above it, one step smaller.
+    private func weeklyRow(_ limit: QuotaLimit) -> some View {
+        let color = statusColor(remainingPercent: limit.window.remainingPercent, tint: tint)
+        let numberColor = numberColor(remainingPercent: limit.window.remainingPercent)
+        let used = limit.window.displayedUsedPercent
+        return HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .center, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text("\(used)")
+                        .font(.system(size: 26, weight: .semibold))
+                        .monospacedDigit()
+                        .kerning(-0.6)
+                        .foregroundStyle(numberColor)
+                    Text("%")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(numberColor.opacity(0.75))
+                }
+                .lineLimit(1)
+                .fixedSize()
+
+                Text(tr("WEEK USED", "本周已用"))
+                    .font(.system(size: 9, weight: .semibold))
+                    .kerning(0.5)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+            .frame(width: 72, alignment: .center)
+
+            VStack(alignment: .leading, spacing: 8) {
+                ProgressBar(value: Double(used) / 100, tint: color, height: 7)
+
+                HStack(spacing: 4) {
+                    QuotaWindowStatusText(window: limit.window)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.primary)
+                    if limit.window.resetsAt != nil {
+                        BilingualInline(english: "reset", chinese: "重置")
+                            .font(.system(size: 9.5))
+                            .foregroundStyle(.tertiary)
+                    }
+                    Spacer(minLength: 8)
+                    if showsCost { periodSpendStat }
+                }
+                .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     private func compactLimitRow(_ limit: QuotaLimit) -> some View {
-        let remaining = limit.window.remainingPercent
-        let color = statusColor(remainingPercent: remaining, tint: tint)
+        let used = limit.window.displayedUsedPercent
+        let color = statusColor(remainingPercent: limit.window.remainingPercent, tint: tint)
         return HStack(spacing: 10) {
             Text(compactLimitLabel(limit))
                 .font(.system(size: 9, weight: .semibold))
@@ -945,9 +1006,9 @@ private struct ServiceBlockView: View {
                 .minimumScaleFactor(app == .antigravity ? 0.75 : 1)
                 .frame(width: 72, alignment: .leading)
 
-            ProgressBar(value: remaining / 100, tint: color, height: 2.5)
+            ProgressBar(value: Double(used) / 100, tint: color, height: 2.5)
 
-            Text("\(Int(remaining.rounded()))%")
+            Text("\(used)%")
                 .font(.system(size: 10.5, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(color)
@@ -1013,9 +1074,23 @@ private struct ServiceBlockView: View {
         snapshot?.primaryWindow?.remainingPercent ?? 0
     }
 
+    private var primaryUsed: Double {
+        Double(snapshot?.primaryWindow?.displayedUsedPercent ?? 0)
+    }
+
     private var primaryColor: Color {
         guard hasPrimaryLimit, !isUnlimited else { return .secondary }
         return statusColor(remainingPercent: primaryRemaining, tint: tint)
+    }
+
+    private var primaryNumberColor: Color {
+        guard hasPrimaryLimit, !isUnlimited else { return .secondary }
+        return numberColor(remainingPercent: primaryRemaining)
+    }
+
+    /// Large numbers use the strong text colour while the quota is fine, then the usual warning colours.
+    private func numberColor(remainingPercent: Double) -> Color {
+        remainingPercent >= 20 ? .primary : statusColor(remainingPercent: remainingPercent, tint: tint)
     }
 
     private var visibleSecondaryLimit: QuotaLimit? {
@@ -1025,12 +1100,21 @@ private struct ServiceBlockView: View {
         return secondary
     }
 
+    /// The account-wide weekly quota gets its own large row; model quotas stay compact.
+    private var prominentWeeklyLimit: QuotaLimit? {
+        guard !isUnlimited, let limit = visibleSecondaryLimit, limit.kind == .weekly,
+              app == .claude || app == .codex
+        else { return nil }
+        return limit
+    }
+
     private var compactLimits: [QuotaLimit] {
-        let candidates = [visibleSecondaryLimit].compactMap { $0 }
+        let secondary = prominentWeeklyLimit == nil ? visibleSecondaryLimit : nil
+        let candidates = [secondary].compactMap { $0 }
             + (snapshot?.auxiliaryLimits ?? [])
             + (snapshot?.modelLimits ?? [])
         return candidates.reduce(into: [QuotaLimit]()) { result, limit in
-            if !result.contains(where: { $0.id == limit.id }) {
+            if limit.id != prominentWeeklyLimit?.id, !result.contains(where: { $0.id == limit.id }) {
                 result.append(limit)
             }
         }
@@ -1051,7 +1135,7 @@ private struct ServiceBlockView: View {
 
     private var primaryValueText: String {
         guard let window = snapshot?.primaryWindow else { return "--" }
-        return "\(Int(window.remainingPercent.rounded()))"
+        return "\(window.displayedUsedPercent)"
     }
 
     private var primaryLimitTitle: String {
@@ -1062,8 +1146,8 @@ private struct ServiceBlockView: View {
             return name.uppercased()
         }
         switch limit.kind {
-        case .fiveHour: return "5HOUR"
-        case .weekly: return app == .claude ? "ALL" : "WEEKLY"
+        case .fiveHour: return tr("5H USED", "5 小时已用")
+        case .weekly: return tr("WEEK USED", "本周已用")
         case .modelWeekly: return normalizedModelLabel(limit.displayName) ?? "MODEL"
         case .unknown:
             if app == .cursor, let name = normalizedModelLabel(limit.displayName) {

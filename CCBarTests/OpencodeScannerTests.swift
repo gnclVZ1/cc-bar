@@ -711,3 +711,62 @@ final class OpencodeScannerTests: XCTestCase {
         XCTAssertNil(OpencodeScanner.legacyTiming(json, parts: []))
     }
 }
+
+/// Menu bar / popover OpenCode totals: today, Monday-based week and the last 30 days.
+final class OpenCodeUsageSummaryTests: XCTestCase {
+    private let lisbon = TimeZone(identifier: "Europe/Lisbon")!
+
+    /// Saturday 2026-12-26, 10:00 in Lisbon.
+    private var now: Date { day(2026, 12, 26).addingTimeInterval(10 * 3600) }
+
+    private func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = lisbon
+        return calendar.date(from: DateComponents(year: year, month: month, day: day))!
+    }
+
+    private func bucket(
+        _ date: Date, app: UsageApp = .opencode, model: String = "venice/glm", cost: Decimal, tokens: Int
+    ) -> UsageBucket {
+        UsageBucket(app: app, model: model, speed: .standard, day: date,
+                    inputTokens: tokens, outputTokens: 1, cacheReadTokens: 2, cacheCreationTokens: 3,
+                    costUSD: cost, requestCount: 1, hasUnpricedUsage: false)
+    }
+
+    func testSplitsTodayWeekAndThirtyDays() throws {
+        let summary = try XCTUnwrap(OpenCodeUsageSummary.make(buckets: [
+            bucket(day(2026, 12, 26), cost: 1, tokens: 94),
+            bucket(day(2026, 12, 21), cost: 2, tokens: 94),                                  // Monday
+            bucket(day(2026, 12, 20), model: "anthropic/opus", cost: 4, tokens: 994),        // Sunday before
+            bucket(day(2026, 11, 27), cost: 8, tokens: 94),                                  // day 30
+            bucket(day(2026, 11, 26), cost: 16, tokens: 94),                                 // too old
+            bucket(day(2026, 12, 26), app: .claude, cost: 32, tokens: 94)
+        ], now: now, timeZone: lisbon))
+        XCTAssertEqual(summary.today, .init(cost: 1, tokens: 100))
+        XCTAssertEqual(summary.week, .init(cost: 3, tokens: 200))
+        XCTAssertEqual(summary.month, .init(cost: 15, tokens: 1300))
+        XCTAssertEqual(summary.topModel, "opus")
+    }
+
+    func testNothingShownWithoutRecentUsage() {
+        XCTAssertNil(OpenCodeUsageSummary.make(buckets: [], now: now, timeZone: lisbon))
+        XCTAssertNil(OpenCodeUsageSummary.make(
+            buckets: [bucket(day(2026, 10, 1), cost: 1, tokens: 10)], now: now, timeZone: lisbon
+        ))
+    }
+
+    func testZeroTodayStillShowsTheWeek() throws {
+        let summary = try XCTUnwrap(OpenCodeUsageSummary.make(
+            buckets: [bucket(day(2026, 12, 25), cost: 1, tokens: 94)], now: now, timeZone: lisbon
+        ))
+        XCTAssertEqual(summary.today, .init())
+        XCTAssertEqual(summary.week.cost, 1)
+    }
+
+    func testCostTextKeepsSmallAmounts() {
+        XCTAssertEqual(OpenCodeUsageSummary.costText(0), "$0")
+        XCTAssertEqual(OpenCodeUsageSummary.costText(Decimal(string: "0.004")!), "<$0.01")
+        XCTAssertEqual(OpenCodeUsageSummary.costText(Decimal(string: "0.42")!), "$0.42")
+        XCTAssertEqual(OpenCodeUsageSummary.costText(Decimal(string: "1234.4")!), "$1234")
+    }
+}

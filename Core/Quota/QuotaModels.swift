@@ -253,6 +253,13 @@ nonisolated struct QuotaWindow: Sendable, Equatable, Codable {
         max(0, min(100, 100 - usedPercent))
     }
 
+    /// Percentage shown in the menu bar, popover and floating window: how much is already used.
+    /// Derived from the rounded remaining value so both always add up to 100.
+    /// Status colours keep following `remainingPercent`.
+    var displayedUsedPercent: Int {
+        100 - Int(remainingPercent.rounded())
+    }
+
     static func cappedByWeeklyLimit(windowSeconds: Int? = 5 * 3600) -> QuotaWindow {
         QuotaWindow(
             usedPercent: 100,

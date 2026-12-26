@@ -100,12 +100,12 @@ private struct FloatingRow: View {
 
     private var barValue: Double {
         guard let window = snapshot?.primaryWindow else { return 0 }
-        return window.remainingPercent / 100
+        return Double(window.displayedUsedPercent) / 100
     }
 
     private var percentText: String {
         guard let window = snapshot?.primaryWindow else { return "--%" }
-        return "\(Int(window.remainingPercent.rounded()))%"
+        return "\(window.displayedUsedPercent)%"
     }
 
     private var barColor: Color {

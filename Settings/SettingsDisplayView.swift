@@ -35,6 +35,20 @@ struct SettingsDisplayView: View {
                     .pickerStyle(.segmented)
                     .fixedSize()
                 }
+
+                SettingsDivider()
+
+                SettingsRow(
+                    label: "OpenCode cost today",
+                    chinese: "OpenCode 今日费用",
+                    desc: "Show today's OpenCode cost in the menu bar.",
+                    chineseDesc: "在菜单栏显示 OpenCode 今日费用"
+                ) {
+                    Toggle("", isOn: $settings.showOpenCodeInMenuBar)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(.green)
+                }
             }
             .id("display-menubar")
 

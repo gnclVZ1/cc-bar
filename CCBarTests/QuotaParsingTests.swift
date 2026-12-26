@@ -1172,6 +1172,22 @@ final class QuotaParsingTests: XCTestCase {
         XCTAssertNil(snapshot.secondaryLimit)
     }
 
+    func testDisplayedUsedPercentComplementsRoundedRemaining() {
+        func shown(_ used: Double) -> Int {
+            QuotaWindow(usedPercent: used, resetsAt: nil, windowSeconds: nil).displayedUsedPercent
+        }
+        XCTAssertEqual(shown(39), 39)
+        XCTAssertEqual(shown(0), 0)
+        XCTAssertEqual(shown(100), 100)
+        XCTAssertEqual(shown(130), 100)
+        XCTAssertEqual(shown(-5), 0)
+        for used in stride(from: 0.0, through: 100.0, by: 0.3) {
+            let window = QuotaWindow(usedPercent: used, resetsAt: nil, windowSeconds: nil)
+            XCTAssertEqual(window.displayedUsedPercent + Int(window.remainingPercent.rounded()), 100)
+        }
+        XCTAssertEqual(QuotaWindow.cappedByWeeklyLimit().displayedUsedPercent, 100)
+    }
+
     func testMenuBarBothDoesNotDuplicateWeeklyOnlyPrimary() {
         let weeklyOnly = snapshot(kind: .weekly, usedPercent: 1, reset: nil)
         XCTAssertEqual(MenuBarQuotaSelection.limits(in: weeklyOnly, choice: .primary).count, 1)

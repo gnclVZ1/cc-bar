@@ -392,6 +392,10 @@ final class SettingsStore {
     var showServiceStatus: Bool { didSet { defaults.set(showServiceStatus, forKey: Keys.showServiceStatus) } }
 
     /// 是否在 Popover 底部显示「最近对话」（今天有活动的本机对话）
+    /// Show today's OpenCode cost next to the quota percentages in the menu bar.
+    var showOpenCodeInMenuBar: Bool {
+        didSet { defaults.set(showOpenCodeInMenuBar, forKey: Keys.showOpenCodeInMenuBar) }
+    }
     var showRecentConversations: Bool {
         didSet { defaults.set(showRecentConversations, forKey: Keys.showRecentConversations) }
     }
@@ -555,6 +559,7 @@ final class SettingsStore {
         cycleIncludesOtherAgentsForAntigravity = defaults.object(forKey: Keys.cycleIncludesOtherAgentsForAntigravity) as? Bool ?? false
         piEstimatedOutputSpeed = defaults.object(forKey: Keys.piEstimatedOutputSpeed) as? Bool ?? false
         showServiceStatus = defaults.object(forKey: Keys.showServiceStatus) as? Bool ?? true
+        showOpenCodeInMenuBar = defaults.object(forKey: Keys.showOpenCodeInMenuBar) as? Bool ?? true
         showRecentConversations = defaults.object(forKey: Keys.showRecentConversations) as? Bool ?? true
         let storedRecentLimit = defaults.object(forKey: Keys.recentConversationLimit) as? Int ?? 5
         recentConversationLimit = min(
@@ -1139,6 +1144,7 @@ final class SettingsStore {
         static let cycleIncludesOtherAgentsForAntigravity = "ccbar.settings.cycleIncludesOtherAgentsForAntigravity"
         static let piEstimatedOutputSpeed = "ccbar.settings.piEstimatedOutputSpeed"
         static let showServiceStatus = "ccbar.settings.showServiceStatus"
+        static let showOpenCodeInMenuBar = "ccbar.settings.showOpenCodeInMenuBar"
         static let showRecentConversations = "ccbar.settings.showRecentConversations"
         static let recentConversationLimit = "ccbar.settings.recentConversationLimit"
         static let launchAtLogin = "ccbar.settings.launchAtLogin"

@@ -73,6 +73,10 @@ final class AppUpdater: NSObject, SPUUserDriver, SPUUpdaterDelegate, NSWindowDel
         }
     }
 
+    /// Off in this customised copy: an official update would replace the local changes
+    /// (see docs/LOCAL_CHANGES.md). The Sparkle key stays, because it also verifies the pricing rules.
+    private static let inAppUpdatesEnabled = false
+
     func start() {
         guard !didStart, !AppRuntime.isRunningUnitTests else { return }
         didStart = true
@@ -80,6 +84,13 @@ final class AppUpdater: NSObject, SPUUserDriver, SPUUpdaterDelegate, NSWindowDel
         // 只迁移旧偏好一次；后续检查设置直接由 Sparkle 的 UserDefaults 管理。
         if defaults.object(forKey: "SUEnableAutomaticChecks") == nil {
             defaults.set(automaticChecks, forKey: "SUEnableAutomaticChecks")
+        }
+        guard Self.inAppUpdatesEnabled else {
+            configurationError = tr(
+                "This is a customised copy of CCBar. In-app updates are off so they don't replace its changes.",
+                "这是自定义版本的 CCBar。应用内更新已关闭，以免覆盖改动。"
+            )
+            return
         }
         guard let publicKey = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String,
               Data(base64Encoded: publicKey)?.count == 32 else {

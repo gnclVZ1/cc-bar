@@ -63,3 +63,4 @@ usage-rollup.json
 *.cer
 *.key
 *.pem
+build-local/

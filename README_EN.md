@@ -1,3 +1,8 @@
+> **Modified version.** This is a fork of [nanvon/cc-bar](https://github.com/nanvon/cc-bar) v1.1.85. It shows the
+> percentage **used** instead of what is left, makes the weekly quota easier to see, and adds OpenCode cost and tokens.
+> The full list is in [docs/LOCAL_CHANGES.md](docs/LOCAL_CHANGES.md). There is no download here: build it with
+> `scripts/build-local.sh`. The download links below are for the official app.
+
 <p align="center">
   <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_256.png" width="128" alt="cc-bar Logo">
 </p>

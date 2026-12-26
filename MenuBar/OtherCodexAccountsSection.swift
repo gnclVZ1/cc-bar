@@ -154,7 +154,7 @@ private struct ImportedCodexRow: View {
 
             // 标签 / 条高 / 数值字号与主卡片的次要额度行（compactLimitRow）一致。
             ProgressBar(
-                value: (window?.remainingPercent ?? 0) / 100,
+                value: Double(window?.displayedUsedPercent ?? 0) / 100,
                 tint: rowColor(window: window),
                 height: 2.5
             )
@@ -241,7 +241,7 @@ private struct ImportedCodexRow: View {
 
     private func percentText(window: QuotaWindow?) -> String {
         guard let window else { return "--%"}
-        return "\(Int(window.remainingPercent.rounded()))%"
+        return "\(window.displayedUsedPercent)%"
     }
 
     private func emailUsername(_ email: String) -> String {

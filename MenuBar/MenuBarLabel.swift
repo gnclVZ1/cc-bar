@@ -5,16 +5,19 @@ struct MenuBarLabel: View {
     @Environment(AppState.self) private var appState
 
     var body: some View {
+        let openCodeCost = OpenCodeUsageSummary.menuBarCost(appState: appState)
         Image(nsImage: MenuBarBadgeImage.make(
             providers: visibleProviders,
             snapshots: snapshots,
-            window: SettingsStore.shared.menuBarWindow
+            window: SettingsStore.shared.menuBarWindow,
+            openCodeCost: openCodeCost
         ))
         .fixedSize(horizontal: true, vertical: false)
         .accessibilityLabel(MenuBarBadgeImage.accessibilityLabel(
             providers: visibleProviders,
             snapshots: snapshots,
-            window: SettingsStore.shared.menuBarWindow
+            window: SettingsStore.shared.menuBarWindow,
+            openCodeCost: openCodeCost
         ))
     }
 
@@ -58,14 +61,23 @@ enum MenuBarBadgeImage {
     static func make(
         providers: [QuotaProviderDescriptor],
         snapshots: [QuotaApp: QuotaSnapshot],
-        window: MenuBarWindowChoice
+        window: MenuBarWindowChoice,
+        openCodeCost: Decimal? = nil
     ) -> NSImage {
-        let items = providers.map { provider in
+        var items = providers.map { provider in
             BadgeItem(
                 logo: provider.logoName,
                 fallback: provider.fallback,
                 text: pctText(snapshots[provider.app], window: window)
             )
+        }
+
+        if let openCodeCost {
+            items.append(BadgeItem(
+                logo: UsageApp.opencode.logoName,
+                fallback: "O",
+                text: OpenCodeUsageSummary.costText(openCodeCost)
+            ))
         }
 
         let attrs = textAttributes
@@ -108,13 +120,17 @@ enum MenuBarBadgeImage {
     static func accessibilityLabel(
         providers: [QuotaProviderDescriptor],
         snapshots: [QuotaApp: QuotaSnapshot],
-        window: MenuBarWindowChoice
+        window: MenuBarWindowChoice,
+        openCodeCost: Decimal? = nil
     ) -> String {
-        let parts = providers.map { provider in
+        var parts = providers.map { provider in
             if snapshots[provider.app]?.isUnlimited == true {
                 return "\(provider.title) Unlimited"
             }
             return "\(provider.title) \(pctText(snapshots[provider.app], window: window))"
+        }
+        if let openCodeCost {
+            parts.append("OpenCode \(OpenCodeUsageSummary.costText(openCodeCost))")
         }
         return parts.isEmpty ? "CCBar" : parts.joined(separator: ", ")
     }
@@ -136,7 +152,7 @@ enum MenuBarBadgeImage {
 
     private static func pctOrPlaceholder(_ window: QuotaWindow?) -> String {
         guard let window else { return "--" }
-        return "\(Int(window.remainingPercent.rounded()))%"
+        return "\(window.displayedUsedPercent)%"
     }
 
     private static func placeholderImage() -> NSImage {

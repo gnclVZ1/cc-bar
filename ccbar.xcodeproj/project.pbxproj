@@ -144,6 +144,7 @@
 		49C1B191000000000001AABB /* ImportedCodexAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C1B191000000000001AAAA /* ImportedCodexAccount.swift */; };
 		49C1B192000000000001AABB /* ImportedCodexStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C1B192000000000001AAAA /* ImportedCodexStore.swift */; };
 		49C1B193000000000001AABB /* OtherCodexAccountsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C1B193000000000001AAAA /* OtherCodexAccountsSection.swift */; };
+		C0DE0C0DE000000000000002 /* OpenCodeUsageSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE0C0DE000000000000001 /* OpenCodeUsageSection.swift */; };
 		49C1B194000000000001AABB /* ImportedCodexAccountsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C1B194000000000001AAAA /* ImportedCodexAccountsView.swift */; };
 		49C1B195000000000001AABB /* CodexResetCreditsDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C1B195000000000001AAAA /* CodexResetCreditsDetailView.swift */; };
 		49C2E101000000000001AABB /* SettingsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C2E101000000000001AAAA /* SettingsModels.swift */; };
@@ -323,6 +324,7 @@
 		49C1B191000000000001AAAA /* ImportedCodexAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedCodexAccount.swift; sourceTree = "<group>"; };
 		49C1B192000000000001AAAA /* ImportedCodexStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedCodexStore.swift; sourceTree = "<group>"; };
 		49C1B193000000000001AAAA /* OtherCodexAccountsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherCodexAccountsSection.swift; sourceTree = "<group>"; };
+		C0DE0C0DE000000000000001 /* OpenCodeUsageSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodeUsageSection.swift; sourceTree = "<group>"; };
 		49C1B194000000000001AAAA /* ImportedCodexAccountsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportedCodexAccountsView.swift; sourceTree = "<group>"; };
 		49C1B195000000000001AAAA /* CodexResetCreditsDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexResetCreditsDetailView.swift; sourceTree = "<group>"; };
 		49C2E101000000000001AAAA /* SettingsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsModels.swift; sourceTree = "<group>"; };
@@ -432,6 +434,7 @@
 				4931AC4F2FC02A4200EE598C /* MenuBarLabel.swift */,
 				4931AC502FC02A4200EE598C /* PopoverRootView.swift */,
 				49C1B193000000000001AAAA /* OtherCodexAccountsSection.swift */,
+				C0DE0C0DE000000000000001 /* OpenCodeUsageSection.swift */,
 			);
 			path = MenuBar;
 			sourceTree = "<group>";
@@ -933,6 +936,7 @@
 				49C1B191000000000001AABB /* ImportedCodexAccount.swift in Sources */,
 				49C1B192000000000001AABB /* ImportedCodexStore.swift in Sources */,
 				49C1B193000000000001AABB /* OtherCodexAccountsSection.swift in Sources */,
+				C0DE0C0DE000000000000002 /* OpenCodeUsageSection.swift in Sources */,
 				49C1B194000000000001AABB /* ImportedCodexAccountsView.swift in Sources */,
 				49C1B195000000000001AABB /* CodexResetCreditsDetailView.swift in Sources */,
 				49C2E101000000000001AABB /* SettingsModels.swift in Sources */,

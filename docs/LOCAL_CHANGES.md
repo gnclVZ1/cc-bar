@@ -11,6 +11,8 @@ This copy is based on cc-bar v1.1.85 (`de556f2`). Where this file and the other 
   in the menu bar. It reads only the local usage cc-bar already collects from
   `~/.local/share/opencode/opencode.db`; no new network requests or credentials. The menu bar part can be turned off in
   Settings → Display → Menu Bar; the popover block follows OpenCode's statistics switch.
+- **Popover on every desktop.** The menu bar popover opens on the desktop you are using instead of the one it was first
+  shown on, and stays put during "Show Desktop" (`PopoverWindowProbe.followActiveSpace`).
 - **No in-app updates.** `AppUpdater.inAppUpdatesEnabled` is `false`, so the official release cannot overwrite this copy.
   The project's Sparkle key stays because it also verifies the downloaded pricing rules.
 

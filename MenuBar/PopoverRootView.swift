@@ -54,6 +54,7 @@ struct PopoverRootView: View {
             // MenuBarExtra 的窗口会被复用，第二次打开未必再触发 viewDidMoveToWindow，
             // 所以每次出现都主动抓一次窗口快照，并在一小段延迟后再抓一次，
             // 覆盖打开动画结束后才稳定下来的 frame。
+            PopoverWindowProbe.followActiveSpace()
             PopoverWindowProbe.logWindows("appear")
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(400))
@@ -1316,6 +1317,16 @@ private struct RecentConversationRow: View {
 private struct PopoverWindowProbe: NSViewRepresentable {
     let isBootstrapped: Bool
 
+    @MainActor static weak var popoverWindow: NSWindow?
+
+    /// Local change: SwiftUI reuses one panel window and it stays attached to the desktop it was first shown on,
+    /// so clicking the icon from another desktop opened it out of sight. Show it on every desktop instead;
+    /// `.stationary` keeps it in place while "Show Desktop" moves the other windows away.
+    @MainActor
+    static func followActiveSpace() {
+        popoverWindow?.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+    }
+
     /// 每次弹窗出现时记录当前进程内可见窗口的 frame 与层级，一行一个窗口。
     @MainActor
     static func logWindows(_ event: String) {
@@ -1325,7 +1336,8 @@ private struct PopoverWindowProbe: NSViewRepresentable {
                 [popover] \(event) type=\(type(of: window)) \
                 frame=\(Int(frame.width))x\(Int(frame.height)) \
                 at=(\(Int(frame.minX)),\(Int(frame.minY))) \
-                level=\(window.level.rawValue) key=\(window.isKeyWindow) alpha=\(window.alphaValue)
+                level=\(window.level.rawValue) key=\(window.isKeyWindow) alpha=\(window.alphaValue) \
+                onActiveSpace=\(window.isOnActiveSpace)
                 """)
         }
     }
@@ -1355,6 +1367,8 @@ private struct PopoverWindowProbe: NSViewRepresentable {
                 reportedFrames = 0
                 return
             }
+            PopoverWindowProbe.popoverWindow = window
+            PopoverWindowProbe.followActiveSpace()
             report(window, phase: "attach")
             DispatchQueue.main.async { [weak self, weak window] in
                 MainActor.assumeIsolated {
